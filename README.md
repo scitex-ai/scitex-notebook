@@ -35,6 +35,43 @@
 | 2 | **Silent untracked I/O** — `scitex.io.save/load` calls outside `@stx.session` leave no reproducibility trail, but nothing warns you | **`check_notebook()`** — scans for untracked I/O and flags cells that bypass session tracking |
 | 3 | **Exploration vs. production gap** — notebooks let you iterate freely, but shipping means rewriting by hand into a clean script | **"Do what you want, organize later"** — execute cells in any order while exploring; `compile_notebook(...).to_script()` emits the production-ready DAG-ordered script |
 
+## Quick Start
+
+Read the source of a code cell from a small notebook created by the example.
+
+```bash
+pip install scitex-notebook
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+import json
+from pathlib import Path
+
+from scitex_notebook import parse_notebook
+
+source = {
+    "nbformat": 4, "nbformat_minor": 5, "metadata": {},
+    "cells": [{
+        "id": "mean", "cell_type": "code", "metadata": {},
+        "source": ["mean = sum([10, 14]) / 2"],
+        "execution_count": None, "outputs": [],
+    }],
+}
+path = Path("practice.ipynb")
+path.write_text(json.dumps(source), encoding="utf-8")
+print(parse_notebook(path)[0]["source"])
+```
+
+It prints:
+
+```text
+mean = sum([10, 14]) / 2
+```
+
+Tested with 0.1.4.
+
 ## Demo
 
 ```mermaid
