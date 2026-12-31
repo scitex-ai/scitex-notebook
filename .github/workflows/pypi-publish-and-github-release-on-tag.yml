@@ -8,6 +8,7 @@ name: release
 #   inspect  reads the archives, runs nothing of them, and fixes their sums
 #   install  installs and imports the wheel
 # publish uploads only the files with those sums.
+# By hand with "ask" nothing of this runs: known-publisher only asks PyPI.
 # PyPI trusts this file name and the environment "pypi": rename neither.
 # Client words and personal data are checked before the tag, never in public.
 on:
@@ -17,23 +18,86 @@ on:
     inputs:
       tag:
         description: An existing tag vX.Y.Z that is not on PyPI yet
-        required: true
+        required: false
         type: string
+      ask:
+        description: Publish nothing, only ask whether PyPI knows this file as the publisher
+        required: false
+        default: false
+        type: boolean
 
 permissions: {}
 defaults:
   run:
     shell: bash
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release-${{ inputs.ask && 'ask' || inputs.tag || github.ref_name }}
   cancel-in-progress: false
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
+  known-publisher:
+    # Same file, same environment as publish, or the answer would be another.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.ask
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment:
+      name: pypi
+    permissions:
+      id-token: write
+    steps:
+      - name: Does PyPI know this file as the publisher
+        run: |
+          python3 -I - <<'P'
+          import json, os, re, sys, urllib.error, urllib.request
+
+          def ask(url, data=None, headers={}):
+              request = urllib.request.Request(url, data, {"Accept": "application/json", **headers})
+              # No error may reach the screen: its text can hold what the server sent.
+              try:
+                  try:
+                      with urllib.request.urlopen(request, timeout=30) as answer:
+                          return answer.status, json.load(answer)
+                  except urllib.error.HTTPError as e:
+                      return e.code, json.load(e)
+              except Exception:
+                  return 0, None
+
+          def secret(value):  # masking hides one line only: anything with a line break or a space is no token
+              return isinstance(value, str) and re.fullmatch(r"[\x21-\x7e]+", value)
+
+          def end(word, code):
+              print("RESULT", name, word)
+              sys.exit(code)
+
+          name = os.environ["GITHUB_REPOSITORY"].split("/")[1]
+          # For a name that PyPI does not hold yet, asking could already make the project. The same
+          # would happen for another name that waits as "pending" with this very file: none may wait.
+          sys.excepthook = lambda *_: print("RESULT", name, "COULD NOT ASK")
+          status, project = ask(f"https://pypi.org/pypi/{name}/json")
+          if status != 200 or not isinstance(project, dict) or not any((project.get("releases") or {}).values()):
+              end("NOT ASKED: no version of it on PyPI" if status in (200, 404) else "COULD NOT ASK", 3)
+          status, answer = ask(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=pypi",
+                               headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]})
+          identity = answer.get("value") if status == 200 and isinstance(answer, dict) else None
+          if not secret(identity):
+              end("COULD NOT ASK", 3)
+          print("::add-mask::" + identity, flush=True)
+          status, answer = ask("https://pypi.org/_/oidc/mint-token", json.dumps({"token": identity}).encode(), {"Content-Type": "application/json"})
+          answer = answer if isinstance(answer, dict) else {}
+          if status == 200 and answer.get("success") is True and secret(answer.get("token")):
+              print("::add-mask::" + answer["token"], flush=True)
+              end("REGISTERED: PyPI trusts this file for at least one project", 0)
+          codes = {e.get("code") for e in answer.get("errors") or [] if isinstance(e, dict)}
+          if status == 422 and codes == {"invalid-publisher"}:
+              end("NOT REGISTERED", 2)
+          end("COULD NOT ASK", 3)
+          P
+
   prove:
     # By hand only from main, so that no other branch can bring its own program.
-    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' || (github.ref == 'refs/heads/main' && !inputs.ask)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -210,6 +274,13 @@ jobs:
               sys.exit("the source archive holds something else than files and folders")
           wheel.extractall("scan/wheel")
           source.extractall("scan/sdist", filter="data")
+          # The search for keys looks into these archives only when they open, and never into .tgz.
+          for path in pathlib.Path("scan").rglob("*"):
+              kind = path.suffix.lower()
+              if path.is_file() and (kind in (".tgz", ".tbz", ".tbz2", ".txz", ".7z", ".rar")
+                                     or kind in (".zip", ".whl", ".jar", ".egg") and (not zipfile.is_zipfile(path) or zipfile.ZipFile(path).testzip())
+                                     or kind == ".tar" and not tarfile.is_tarfile(path)):
+                  sys.exit(f"an archive inside that cannot be searched: {path}")
           papers = [*pathlib.Path("scan/wheel").glob("*.dist-info/METADATA"), *pathlib.Path("scan/sdist").glob("*/PKG-INFO")]
           if len(papers) != 2:
               sys.exit(f"{len(papers)} metadata files, not 2")
