@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-05-19 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-notebook/tests/scitex_notebook/test__verify.py
 
 """Tests for scitex.notebook._verify module.
 

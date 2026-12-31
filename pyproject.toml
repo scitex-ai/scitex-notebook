@@ -4,14 +4,12 @@ build-backend = "hatchling.build"
 
 [project]
 name = "scitex-notebook"
-version = "0.1.5"
+version = "0.2.0"
 description = "Jupyter notebook verification, compilation, and DAG-based conversion for the SciTeX ecosystem"
 readme = "README.md"
 license = "AGPL-3.0-only"
 requires-python = ">=3.10"
-authors = [
-    { name = "Yusuke Watanabe", email = "ywatanabe@scitex.ai" },
-]
+maintainers = [{ name = "SciTeX" }]
 keywords = [
     "jupyter",
     "notebook",
@@ -78,8 +76,8 @@ scitex-notebook = "scitex_notebook"
 scitex-notebook = "scitex_notebook"
 
 [project.urls]
-Homepage = "https://github.com/ywatanabe1989/scitex-notebook"
-Repository = "https://github.com/ywatanabe1989/scitex-notebook"
+Homepage = "https://github.com/scitex-ai/scitex-notebook"
+Repository = "https://github.com/scitex-ai/scitex-notebook"
 Documentation = "https://scitex-notebook.readthedocs.io"
 
 [tool.hatch.build.targets.wheel]

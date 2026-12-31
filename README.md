@@ -2,7 +2,7 @@
 
 <p align="center">
   <a href="https://scitex.ai">
-    <img src="docs/scitex-logo-blue-cropped.png" alt="SciTeX" width="400">
+    <img src="https://raw.githubusercontent.com/scitex-ai/.github/7dcc33cc93d44983710e5e3b19a73853766c2483/profile/assets/scitex-icon.png" alt="SciTeX" width="80">
   </a>
 </p>
 
@@ -19,9 +19,8 @@
   <a href="https://scitex-notebook.readthedocs.io/en/latest/"><img src="https://img.shields.io/readthedocs/scitex-notebook?label=docs" alt="docs"></a>
 </p>
 <p align="center">
-  <a href="https://github.com/ywatanabe1989/scitex-notebook/actions/workflows/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-notebook/pytest-matrix-on-ubuntu-py3-11-3-12-3-13.yml?branch=develop&label=tests" alt="tests"></a>
-  <a href="https://github.com/ywatanabe1989/scitex-notebook/actions/workflows/import-smoke-on-ubuntu-py3-12.yml"><img src="https://img.shields.io/github/actions/workflow/status/ywatanabe1989/scitex-notebook/import-smoke-on-ubuntu-py3-12.yml?branch=develop&label=install-check" alt="install-check"></a>
-  <a href="https://codecov.io/gh/ywatanabe1989/scitex-notebook/branch/develop/graph/badge.svg"><img src="https://img.shields.io/codecov/c/github/ywatanabe1989/scitex-notebook/develop?label=cov" alt="cov"></a>
+  <a href="https://github.com/scitex-ai/scitex-notebook/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/scitex-ai/scitex-notebook/ci.yml?branch=develop&label=tests" alt="tests"></a>
+  <a href="https://codecov.io/gh/scitex-ai/scitex-notebook/branch/develop/graph/badge.svg"><img src="https://img.shields.io/codecov/c/github/scitex-ai/scitex-notebook/develop?label=cov" alt="cov"></a>
 </p>
 <!-- scitex-badges:end -->
 
@@ -34,6 +33,43 @@
 | 1 | **Cell order lies** — on-disk `.ipynb` cell sequence has no relationship to execution order, so naive `jupyter nbconvert` produces scripts that don't run | **DAG from timestamps** — reconstructs the true execution dependency graph from `scitex-clew` session timestamps, then emits a topologically-ordered `.py` or a Mermaid diagram |
 | 2 | **Silent untracked I/O** — `scitex.io.save/load` calls outside `@stx.session` leave no reproducibility trail, but nothing warns you | **`check_notebook()`** — scans for untracked I/O and flags cells that bypass session tracking |
 | 3 | **Exploration vs. production gap** — notebooks let you iterate freely, but shipping means rewriting by hand into a clean script | **"Do what you want, organize later"** — execute cells in any order while exploring; `compile_notebook(...).to_script()` emits the production-ready DAG-ordered script |
+
+## Quick Start
+
+Read the source of a code cell from a small notebook created by the example.
+
+```bash
+pip install scitex-notebook
+```
+
+Copy this into `example.py` and run `python example.py`.
+
+```python
+import json
+from pathlib import Path
+
+from scitex_notebook import parse_notebook
+
+source = {
+    "nbformat": 4, "nbformat_minor": 5, "metadata": {},
+    "cells": [{
+        "id": "mean", "cell_type": "code", "metadata": {},
+        "source": ["mean = sum([10, 14]) / 2"],
+        "execution_count": None, "outputs": [],
+    }],
+}
+path = Path("practice.ipynb")
+path.write_text(json.dumps(source), encoding="utf-8")
+print(parse_notebook(path)[0]["source"])
+```
+
+It prints:
+
+```text
+mean = sum([10, 14]) / 2
+```
+
+Tested with 0.1.4.
 
 ## Demo
 
@@ -234,9 +270,9 @@ Clew store used by `@scitex.session` and `stx.io`.
 the umbrella with `pip install scitex[notebook]` to use as
 `scitex.notebook` (Python) or `scitex notebook ...` (CLI).
 
-The SciTeX system follows the Four Freedoms for Research below, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
+The SciTeX system follows the Four Freedoms for Scientific Research below, inspired by [the Free Software Definition](https://www.gnu.org/philosophy/free-sw.en.html):
 
->Four Freedoms for Research
+>Four Freedoms for Scientific Research
 >
 >0. The freedom to **run** your research anywhere — your machine, your terms.
 >1. The freedom to **study** how every step works — from raw data to final manuscript.

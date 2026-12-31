@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-05-02 (ywatanabe)"
 # File: tests/scitex_notebook/test__magic.py
 
 """Tests for scitex_notebook._magic — IPython extension for notebook tracking.
