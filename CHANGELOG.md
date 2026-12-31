@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-31
+
+- Install Bash, Zsh, or Fish tab completion with `scitex-notebook completion install --shell <shell>`. The command prints the drop-in path for your shell to source and leaves startup files untouched.
+- Use `scitex-notebook completion status` to check whether a drop-in is installed, or `print-shell-completion` to print the script.
+- Test collection leaves site-packages and coverage environment variables alone. Subprocess coverage is configured in `pyproject.toml`.
+
 ## [0.1.2]
 
 - Initial CHANGELOG entry — see git log for prior history.
