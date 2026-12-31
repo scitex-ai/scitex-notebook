@@ -7,13 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-- Configure subprocess coverage via coverage.py `patch = ["subprocess"]` in `pyproject.toml`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
+## [0.2.0] - 2026-12-31
 
-### Fixed
-
-- The release job runs on every runner. Before, it stopped on all runners outside the
-  university cluster, because it made its scratch folder under `/data/gpfs`. It now
-  uses the folder of the job and checks the image against its known digest.
+- Install Bash, Zsh, or Fish tab completion with `scitex-notebook completion install --shell <shell>`. The command prints the drop-in path for your shell to source and leaves startup files untouched.
+- Use `scitex-notebook completion status` to check whether a drop-in is installed, or `print-shell-completion` to print the script.
+- Test collection leaves site-packages and coverage environment variables alone. Subprocess coverage is configured in `pyproject.toml`.
 
 ## [0.1.2]
 

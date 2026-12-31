@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-05-02 (ywatanabe)"
 # File: src/scitex_notebook/_magic.py
 """IPython extension that detects notebook reproducibility anti-patterns.
 

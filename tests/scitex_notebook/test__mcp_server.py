@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-05-02 (ywatanabe)"
 # File: tests/scitex_notebook/test__mcp_server.py
 
 """Tests for scitex_notebook._mcp_server — canonical FastMCP server.

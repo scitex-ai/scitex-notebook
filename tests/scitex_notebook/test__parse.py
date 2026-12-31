@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# Timestamp: "2026-02-22 (ywatanabe)"
-# File: /home/ywatanabe/proj/scitex-python/tests/scitex/notebook/test__parse.py
 
 """Tests for scitex.notebook._parse module.
 
