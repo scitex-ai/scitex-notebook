@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `scitex-notebook trace-file` identifies the recorded notebook cells and files behind an output using Clew.
+
 - Configure subprocess coverage via coverage.py `patch = ["subprocess"]` in `pyproject.toml`; `tests/conftest.py` no longer writes `.pth` files into site-packages or overwrites `COVERAGE_PROCESS_START` / `COVERAGE_FILE`.
 
 ### Fixed

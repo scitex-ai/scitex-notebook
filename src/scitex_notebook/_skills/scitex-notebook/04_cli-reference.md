@@ -35,6 +35,7 @@ config.yaml -> $SCITEX_NOTEBOOK_CONFIG -> ~/.scitex/notebook/config.yaml -> defa
 | `verify-notebook` | Verify all clew sessions associated with a notebook |
 | `check-notebook` | Find cells with `scitex.io` calls not wrapped in `@stx.session` |
 | `compile-notebook` | Compile notebook execution history into a DAG |
+| `trace-file` | Find notebook cells on the recorded Clew path to an output file |
 | `convert-notebook` | Convert a Jupyter notebook to a SciTeX Python script |
 | `list-python-apis` | List public Python APIs in scitex-notebook |
 | `mcp` | MCP (Model Context Protocol) server commands |
@@ -50,6 +51,7 @@ scitex-notebook check-notebook   experiment.ipynb
 scitex-notebook compile-notebook experiment.ipynb --format mermaid
 scitex-notebook compile-notebook experiment.ipynb --dry-run           # preview
 scitex-notebook convert-notebook experiment.ipynb --mode unified -o out.py
+scitex-notebook trace-file temperature.png
 scitex-notebook list-python-apis -vv                                   # signatures
 scitex-notebook skills list                                            # bundled skills
 scitex-notebook skills install                                        # → ~/.scitex/dev/skills/
