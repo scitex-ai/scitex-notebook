@@ -40,7 +40,7 @@ scitex-notebook --help
 ## Editable install (development)
 
 ```bash
-git clone https://github.com/ywatanabe1989/scitex-notebook
+git clone https://github.com/scitex-ai/scitex-notebook
 cd scitex-notebook
 pip install -e '.[dev]'
 ```
