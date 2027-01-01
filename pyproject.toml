@@ -105,6 +105,9 @@ target-version = "py310"
 select = ["E", "F", "I", "W"]
 ignore = ["E501"]
 
+[tool.scitex-linter]
+library_dirs = ["src", "tests", "apps", "config", "docs", "examples/weather_lineage"]
+
 [tool.coverage.run]
 parallel = true
 patch = ["subprocess"]
