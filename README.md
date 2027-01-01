@@ -56,6 +56,32 @@ $ scitex-notebook compile-notebook experiment.ipynb --format script -o experimen
 $ python experiment.py     # runs cleanly, every time
 ```
 
+### Reproduce the Tokyo temperature figure
+
+The film uses hourly 2023 ERA5 data for Tokyo from [Open-Meteo][weather-data]
+([CC BY 4.0][weather-license]). The example scripts record file reads and writes
+as the cells run. Matplotlib draws the heatmap, and SciTeX Notebook reconstructs
+the file dependencies from that record. This example runs locally with no
+server or API key.
+
+After installing `scitex-notebook==0.2.0`, run the
+[example scripts](examples/weather_lineage) from this repository.
+
+```bash
+python -m pip install nbformat numpy matplotlib
+demo_dir=$(mktemp -d)
+cp -f examples/weather_lineage/run.py examples/weather_lineage/plot.py "$demo_dir/"
+cd "$demo_dir"
+curl -fsSL 'https://archive-api.open-meteo.com/v1/archive?latitude=35.68&longitude=139.76&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,relative_humidity_2m&models=era5&timezone=Asia%2FTokyo' -o weather.json
+python run.py
+```
+
+Open `temperature.png` for the figure and `lineage.json` for the three cells
+and two intermediate files used to make it.
+
+[weather-data]: https://open-meteo.com/en/docs/historical-weather-api
+[weather-license]: https://creativecommons.org/licenses/by/4.0/
+
 ## Installation
 
 ```bash
