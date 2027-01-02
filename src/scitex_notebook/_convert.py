@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import ast
 import re
+from collections import Counter
 from pathlib import Path
 from typing import List, Union
 
@@ -13,11 +14,6 @@ from ._parse import get_code_cells, parse_notebook
 
 # IPython magic patterns to strip
 _MAGIC_RE = re.compile(r"^\s*[%!].*$", re.MULTILINE)
-
-# Import statement pattern (matches: import x, import x as y, import x.y.z as w, from x import y)
-_IMPORT_RE = re.compile(
-    r"^(?:import\s+\S+(?:\s+as\s+\S+)?|from\s+\S+\s+import\s+.+)$", re.MULTILINE
-)
 
 
 def convert_notebook(
@@ -128,11 +124,15 @@ def _convert_unified(path: Path) -> str:
             seen.add(imp)
             unique_imports.append(imp)
 
-    # Build script
+    # Future directives have to precede the generated SciTeX import.
+    future_imports = [
+        imp for imp in unique_imports if imp.split()[:2] == ["from", "__future__"]
+    ]
     lines = [
         "#!/usr/bin/env python3",
         f'"""Converted from {path.name} using scitex notebook convert --mode unified."""',
         "",
+        *future_imports,
         "import scitex as stx",
     ]
 
@@ -140,7 +140,8 @@ def _convert_unified(path: Path) -> str:
     lines.extend(
         imp
         for imp in unique_imports
-        if " ".join(imp.split())
+        if imp not in future_imports
+        and " ".join(imp.split())
         not in {
             "import scitex as stx",
             "import matplotlib.pyplot as plt",
@@ -179,17 +180,29 @@ def _convert_unified(path: Path) -> str:
 
 
 def _separate_imports(source: str) -> tuple:
-    """Separate import statements from body code."""
+    """Move complete top-level import statements without changing nested scopes."""
+    try:
+        statements = ast.parse(source).body
+    except SyntaxError:
+        return [], source
+
     imports = []
-    body_lines = []
-
-    for line in source.splitlines():
-        stripped = line.strip()
-        if _IMPORT_RE.match(stripped):
-            imports.append(stripped)
-        else:
-            body_lines.append(line)
-
+    body_lines = source.splitlines()
+    statement_boundaries = Counter(
+        line for node in statements for line in {node.lineno, node.end_lineno}
+    )
+    for node in statements:
+        if not isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        # Semicolon-separated statements share lines. Leave their order intact.
+        if (
+            statement_boundaries[node.lineno] > 1
+            or statement_boundaries[node.end_lineno] > 1
+        ):
+            continue
+        start, end = node.lineno - 1, node.end_lineno
+        imports.append("\n".join(body_lines[start:end]))
+        body_lines[start:end] = [""] * (end - start)
     return imports, "\n".join(body_lines)
 
 

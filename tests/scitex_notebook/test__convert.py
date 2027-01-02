@@ -561,4 +561,50 @@ def test_unified_conversion_preserves_other_matplotlib_imports(tmp_path):
     ]
 
 
+@pytest.mark.parametrize(
+    ("source", "top_level", "inside_main"),
+    [
+        (
+            "def load():\n    import json\nresult = load()\n",
+            ["import scitex as stx"],
+            "def load():\n    import json",
+        ),
+        (
+            "from pathlib import (\n    Path,\n)\nfrom math import sin; value = sin(0)\n",
+            ["import scitex as stx", "from pathlib import Path"],
+            "from math import sin",
+        ),
+        (
+            "from __future__ import annotations\ndef parse(x: MissingType):\n    return x",
+            ["from __future__ import annotations", "import scitex as stx"],
+            "def parse(x: MissingType):\n    return x",
+        ),
+    ],
+)
+def test_unified_conversion_keeps_import_scope(
+    tmp_path, source, top_level, inside_main
+):
+    # Arrange
+    notebook = tmp_path / "analysis.ipynb"
+    notebook.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": source}]}),
+        encoding="utf-8",
+    )
+
+    # Act
+    script = convert_notebook(notebook, mode="unified")
+    compile(script, str(notebook), "exec")
+    module = ast.parse(script)
+    imports = [
+        ast.unparse(node)
+        for node in module.body
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    ]
+    main = next(node for node in module.body if isinstance(node, ast.FunctionDef))
+    statements = [ast.unparse(node) for node in main.body]
+
+    # Assert
+    assert (imports, inside_main in statements) == (top_level, True)
+
+
 # EOF

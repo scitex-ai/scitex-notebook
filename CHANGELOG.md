@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.3] - 2027-01-02
+
+- Fix Python exports from notebooks that import inside functions, use multiline imports, or use `__future__` imports.
+
 ## [0.3.2] - 2027-01-02
 
 - Keep imports from SciTeX packages such as `scitex_clew` when exporting a notebook in unified mode.
