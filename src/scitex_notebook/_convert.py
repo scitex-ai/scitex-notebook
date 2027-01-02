@@ -215,9 +215,9 @@ def _apply_conversions(source: str) -> str:
             continue
         owner, method = call.func.value.id, call.func.attr
         if (owner, method) == ("plt", "show") and not call.args:
-            # Replace only a standalone expression, including inside a suite.
+            # Leave a no-op expression so any surrounding parentheses stay valid.
             if isinstance(node, ast.Expr):
-                edits.append((call, "pass"))
+                edits.append((call, "None"))
             continue
         if isinstance(node, ast.Expr) or not call.args:
             continue

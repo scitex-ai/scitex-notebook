@@ -449,9 +449,6 @@ def test_convert_notebook_dag_with_history_emits_auto_compiled_docstring(tmp_pat
     assert "Auto-compiled" in result
 
 
-# EOF
-
-
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
@@ -463,9 +460,12 @@ def test_convert_notebook_dag_with_history_emits_auto_compiled_docstring(tmp_pat
             'np.save("copy.npy", np.load("input.npy") + 1); report()',
             'stx.io.save(stx.io.load("input.npy") + 1, "copy.npy"); report()',
         ),
+        ("(plt.show())", "None"),
+        ("if display:\n    (\n        plt.show()\n    )", "if display:\n    None"),
+        ("result = (plt.show())", "result = plt.show()"),
         (
             "if display: plt.show(); report()",
-            "if display: pass; report()",
+            "if display: None; report()",
         ),
         (
             "text = 'pd.read_csv(\"example.csv\")'",
@@ -492,3 +492,6 @@ def test_unified_conversion_preserves_executable_code(tmp_path, source, expected
     assert [ast.dump(line) for line in statements] == [
         ast.dump(line) for line in ast.parse(expected).body
     ]
+
+
+# EOF
