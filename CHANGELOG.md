@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `scitex-notebook trace-file` identifies the recorded notebook cells and files behind an output using Clew.
+
 ## [0.2.0] - 2026-12-31
 
 - Install Bash, Zsh, or Fish tab completion with `scitex-notebook completion install --shell <shell>`. The command prints the drop-in path for your shell to source and leaves startup files untouched.

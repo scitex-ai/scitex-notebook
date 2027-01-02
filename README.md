@@ -92,6 +92,41 @@ $ scitex-notebook compile-notebook experiment.ipynb --format script -o experimen
 $ python experiment.py     # runs cleanly, every time
 ```
 
+### Reproduce the Tokyo temperature figure
+
+The notebook uses hourly 2023 ERA5 data for Tokyo from [Open-Meteo][weather-data]
+([CC BY 4.0][weather-license]). Clew records the files each cell reads and
+writes. Plotting uses Matplotlib. Use a writable Clew store for both Jupyter
+and the terminal, with the same `SCITEX_STORE_DSN` if configured explicitly.
+
+From this repository, after installing SciTeX Notebook, run:
+
+```bash
+python -m pip install jupyterlab ipykernel pandas matplotlib
+demo_dir=$(mktemp -d)
+cp -f examples/weather_lineage/tokyo.ipynb examples/weather_lineage/plot.py "$demo_dir/"
+cd "$demo_dir"
+curl -fsSL 'https://archive-api.open-meteo.com/v1/archive?latitude=35.68&longitude=139.76&start_date=2023-01-01&end_date=2023-12-31&hourly=temperature_2m,relative_humidity_2m&models=era5&timezone=Asia%2FTokyo' -o weather.json
+SCITEX_NOTEBOOK_PATH="$PWD/tokyo.ipynb" jupyter lab tokyo.ipynb
+```
+
+Run **Setup**, then **Load weather**, **Humidity**, **Extract temperature**,
+**Temperature range**, and **Save figure**. In a terminal in the same folder,
+ask which recorded cells made the figure:
+
+```bash
+scitex-notebook trace-file temperature.png
+```
+
+The answer contains **Load weather**, **Extract temperature**, and **Save
+figure**, linked by `hourly.csv` and `temperature.csv`. The command follows
+recorded file reads and writes. It needs records from the time the cells ran.
+Use `--json` for output that includes the Clew session IDs and any other
+recorded runs in the file's lineage.
+
+[weather-data]: https://open-meteo.com/en/docs/historical-weather-api
+[weather-license]: https://creativecommons.org/licenses/by/4.0/
+
 ## Installation
 
 ```bash
