@@ -62,6 +62,7 @@ def cli(ctx, help_recursive, as_json):
       check-notebook    Find cells with untracked scitex.io calls
       compile-notebook  Compile execution history into a DAG
       convert-notebook  Convert .ipynb to .py with @stx.session
+      trace-file        Find the notebook cells that made a file
 
     \b
     Examples:
@@ -216,6 +217,43 @@ def compile_notebook_cmd(notebook, fmt, output, dry_run, yes):
         click.echo(f"Wrote {output}")
     else:
         click.echo(text)
+
+
+@cli.command("trace-file")
+@click.argument("file", type=click.Path(exists=True, dir_okay=False, readable=True))
+@click.option("--json", "as_json", is_flag=True, help="Output JSON.")
+@click.pass_context
+def trace_file_cmd(ctx, file, as_json):
+    """Find the notebook cells behind FILE using recorded Clew file I/O.
+
+    Example:
+        $ scitex-notebook trace-file temperature.png
+    """
+    from .._lineage import trace_file
+
+    try:
+        result = trace_file(file)
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if as_json or ctx.obj.get("as_json"):
+        click.echo(_json.dumps(result, ensure_ascii=False, indent=2))
+        return
+
+    def display(path):
+        return Path(path).relative_to(Path.cwd()) if Path(path).is_relative_to(Path.cwd()) else path
+
+    for cell in result["cells"]:
+        count = cell["execution_count"]
+        label = f"[{count}]" if count is not None else f"tracked cell {cell['cell_index']}"
+        cell_id = f" ({cell['cell_id']})" if cell["cell_id"] else ""
+        status = f" [{cell['status']}]" if cell["status"] not in (None, "success") else ""
+        click.echo(f"{display(cell['notebook'])} {label}{cell_id}{status}")
+        for path in cell["reads"]:
+            click.echo(f"  read  {display(path)}")
+        for path in cell["writes"]:
+            click.echo(f"  wrote {display(path)}")
+    for session_id in result["other_runs"]:
+        click.echo(f"Other Clew run: {session_id}")
 
 
 @cli.command("convert-notebook")

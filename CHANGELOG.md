@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-02
+
+- Use `scitex-notebook trace-file` to find the Jupyter cells that produced a file from recorded Clew file reads and writes.
+- Follow the Tokyo temperature notebook in the README to try file tracing with public weather data.
+
 ## [0.2.0] - 2026-12-31
 
 - Install Bash, Zsh, or Fish tab completion with `scitex-notebook completion install --shell <shell>`. The command prints the drop-in path for your shell to source and leaves startup files untouched.

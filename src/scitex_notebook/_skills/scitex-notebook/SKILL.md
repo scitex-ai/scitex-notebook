@@ -30,6 +30,7 @@ Verify, compile, and convert Jupyter notebooks. Reconstructs the actual executio
 |------|-------------|
 | [11_parse-and-convert.md](11_parse-and-convert.md) | parse_notebook, get_code_cells, get_notebook_name, convert |
 | [12_dag-compile.md](12_dag-compile.md) | compile, CompiledNotebook.to_mermaid()/to_script(), DAG edge logic |
+| [20_env-vars.md](20_env-vars.md) | Notebook path and Clew store configuration |
 | [13_verify.md](13_verify.md) | verify (clew session results), check (untracked IO scan) |
 
 ## Quick Reference

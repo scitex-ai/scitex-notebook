@@ -52,6 +52,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
+from uuid import uuid4
 
 import scitex_logging as slogging
 
@@ -90,10 +91,6 @@ _IPYTHON_NAMES: frozenset[str] = frozenset(
 )
 
 _AMBIENT_NAMES: frozenset[str] = _BUILTIN_NAMES | _IPYTHON_NAMES
-
-
-def _short_id(text: str, n: int = 8) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:n]
 
 
 def _ast_loads_and_stores(src: str) -> tuple[set[str], set[str]]:
@@ -138,13 +135,16 @@ def _detect_notebook_path(shell) -> Optional[Path]:
 
     Order of attempts:
 
-    1. ``scitex_context.get_notebook_path()`` if importable.
-    2. ``ipykernel`` + Jupyter server REST query (existing helper).
-    3. ``IPYTHONDIR`` / fallback to a synthetic path under ``$PWD``.
+    1. An explicit ``SCITEX_NOTEBOOK_PATH`` for a dedicated kernel.
+    2. ``scitex_context.get_notebook_path()`` if importable.
+    3. A synthetic path under the working directory.
 
     Returns ``None`` if no path can be resolved (we still track, just
     without a stable notebook handle).
     """
+    explicit_path = os.environ.get("SCITEX_NOTEBOOK_PATH")
+    if explicit_path:
+        return Path(explicit_path).resolve()
     try:
         from scitex_context import get_notebook_path
 
@@ -207,7 +207,7 @@ class ScitexNotebookMagics:
         # Stable per-notebook session-id prefix
         nb_stem = self.notebook_path.stem if self.notebook_path else "untitled-notebook"
         run_tag = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H-%M-%S")
-        self._sid_prefix = f"nb-{nb_stem}-{run_tag}-{_short_id(nb_stem + run_tag, 6)}"
+        self._sid_prefix = f"nb-{nb_stem}-{run_tag}-{uuid4().hex[:12]}"
 
         shell.events.register("pre_run_cell", self._pre_run_cell)
         shell.events.register("post_run_cell", self._post_run_cell)
@@ -282,10 +282,15 @@ class ScitexNotebookMagics:
 
         sid = f"{self._sid_prefix}-cell-{self._exec_index:04d}"
 
+        # IPython advances its counter before emitting pre_run_cell.
+        count = getattr(self.shell, "execution_count", None)
+        execution_count = count - 1 if count is not None and getattr(info, "store_history", False) else None
         metadata: dict[str, Any] = {
             "scitex_notebook_magic_version": 2,
             "notebook_path": str(self.notebook_path) if self.notebook_path else None,
             "cell_index": self._exec_index,
+            "cell_id": getattr(info, "cell_id", None),
+            "execution_count": execution_count,
             "cell_source_sha256": self._cell_src_hash,
             "cell_source_len": len(src),
             "loads": sorted(loads),
@@ -307,7 +312,10 @@ class ScitexNotebookMagics:
         if self._tracker is None:
             return
         try:
-            had_error = getattr(result, "error_in_exec", None) is not None
+            had_error = any(
+                getattr(result, attr, None) is not None
+                for attr in ("error_before_exec", "error_in_exec")
+            )
             status = "failed" if had_error else "success"
             exit_code = 1 if had_error else 0
             # Wall time and error flag are not yet persisted: SessionTracker
