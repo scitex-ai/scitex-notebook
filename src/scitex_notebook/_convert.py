@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import re
 from pathlib import Path
 from typing import List, Union
@@ -17,40 +18,6 @@ _MAGIC_RE = re.compile(r"^\s*[%!].*$", re.MULTILINE)
 _IMPORT_RE = re.compile(
     r"^(?:import\s+\S+(?:\s+as\s+\S+)?|from\s+\S+\s+import\s+.+)$", re.MULTILINE
 )
-
-# Common notebook patterns to convert to SciTeX equivalents
-_CONVERSIONS = [
-    # plt.show() → stx.io.save(fig, "figure.png")
-    (
-        re.compile(r"plt\.show\(\)"),
-        '# stx.io.save(fig, "figure.png")  # was: plt.show()',
-    ),
-    # plt.savefig("...") → stx.io.save(fig, "...")
-    (
-        re.compile(r'plt\.savefig\((["\'].*?["\'])\)'),
-        r"stx.io.save(fig, \1)  # was: plt.savefig",
-    ),
-    # df.to_csv("...") → stx.io.save(df, "...")
-    (
-        re.compile(r'(\w+)\.to_csv\((["\'].*?["\'])\)'),
-        r"stx.io.save(\1, \2)  # was: .to_csv",
-    ),
-    # pd.read_csv("...") → stx.io.load("...")
-    (
-        re.compile(r'pd\.read_csv\((["\'].*?["\'])\)'),
-        r"stx.io.load(\1)  # was: pd.read_csv",
-    ),
-    # np.save("...", arr) → stx.io.save(arr, "...")
-    (
-        re.compile(r'np\.save\((["\'].*?["\'])\s*,\s*(.+?)\)'),
-        r"stx.io.save(\2, \1)  # was: np.save",
-    ),
-    # np.load("...") → stx.io.load("...")
-    (
-        re.compile(r'np\.load\((["\'].*?["\'])\)'),
-        r"stx.io.load(\1)  # was: np.load",
-    ),
-]
 
 
 def convert_notebook(
@@ -229,10 +196,67 @@ def _separate_imports(source: str) -> tuple:
 
 
 def _apply_conversions(source: str) -> str:
-    """Apply SciTeX pattern conversions to source code."""
-    for pattern, replacement in _CONVERSIONS:
-        source = pattern.sub(replacement, source)
-    return source
+    """Rewrite supported Python calls while preserving comments and formatting."""
+    try:
+        tree = ast.parse(source)
+    except SyntaxError:
+        return source
+
+    # AST columns count UTF-8 bytes, even when the code contains non-ASCII text.
+    data = source.encode("utf-8")
+    line_starts = [0, *(match.end() for match in re.finditer(b"\n", data))]
+
+    edits = []
+    for node in ast.walk(tree):
+        call = node.value if isinstance(node, ast.Expr) else node
+        if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Attribute):
+            continue
+        if not isinstance(call.func.value, ast.Name) or call.keywords:
+            continue
+        owner, method = call.func.value.id, call.func.attr
+        if (owner, method) == ("plt", "show") and not call.args:
+            # Leave a no-op expression so any surrounding parentheses stay valid.
+            if isinstance(node, ast.Expr):
+                edits.append((call, "None"))
+            continue
+        if isinstance(node, ast.Expr) or not call.args:
+            continue
+        path = call.args[0]
+        if not isinstance(path, ast.Constant) or not isinstance(path.value, str):
+            continue
+        filename = ast.get_source_segment(source, path)
+        if len(call.args) == 1 and (owner, method) in {
+            ("pd", "read_csv"),
+            ("np", "load"),
+        }:
+            edits.append((call, f"stx.io.load({filename})"))
+        elif len(call.args) == 1 and (owner, method) == ("plt", "savefig"):
+            edits.append((call, f"stx.io.save(fig, {filename})"))
+        elif len(call.args) == 1 and method == "to_csv":
+            edits.append((call, f"stx.io.save({owner}, {filename})"))
+        elif len(call.args) == 2 and (owner, method) == ("np", "save"):
+            value = call.args[1]
+            if not isinstance(value, ast.Starred):
+                converted = _apply_conversions(ast.unparse(value))
+                edits.append((call, f"stx.io.save({converted}, {filename})"))
+
+    spans = [
+        (
+            line_starts[call.lineno - 1] + call.col_offset,
+            line_starts[call.end_lineno - 1] + call.end_col_offset,
+            replacement,
+        )
+        for call, replacement in edits
+    ]
+    pieces = []
+    cursor = 0
+    for start, end, replacement in sorted(spans):
+        # An enclosing np.save has already converted the calls in its argument.
+        if start >= cursor:
+            pieces.extend((data[cursor:start], replacement.encode("utf-8")))
+            cursor = end
+    pieces.append(data[cursor:])
+    return b"".join(pieces).decode("utf-8")
 
 
 def _convert_cell_order(path: Path) -> str:
