@@ -145,10 +145,12 @@ def _convert_unified(path: Path) -> str:
         "import scitex as stx",
     ]
 
-    # Add non-scitex imports
-    for imp in filtered_imports:
-        if "scitex" not in imp:
-            lines.append(imp)
+    # The header already imports the SciTeX alias used by generated code.
+    lines.extend(
+        imp
+        for imp in filtered_imports
+        if imp.split() != ["import", "scitex", "as", "stx"]
+    )
 
     lines.append("")
     lines.append("")
