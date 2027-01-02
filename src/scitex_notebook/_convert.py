@@ -128,15 +128,6 @@ def _convert_unified(path: Path) -> str:
             seen.add(imp)
             unique_imports.append(imp)
 
-    # Filter out imports that stx.session provides (plt is injected)
-    filtered_imports = [
-        imp
-        for imp in unique_imports
-        if not imp.startswith("import matplotlib")
-        and not imp.startswith("from matplotlib")
-        and "matplotlib.pyplot" not in imp
-    ]
-
     # Build script
     lines = [
         "#!/usr/bin/env python3",
@@ -145,10 +136,17 @@ def _convert_unified(path: Path) -> str:
         "import scitex as stx",
     ]
 
-    # Add non-scitex imports
-    for imp in filtered_imports:
-        if "scitex" not in imp:
-            lines.append(imp)
+    # The generated header defines stx, and the session injects pyplot as plt.
+    lines.extend(
+        imp
+        for imp in unique_imports
+        if " ".join(imp.split())
+        not in {
+            "import scitex as stx",
+            "import matplotlib.pyplot as plt",
+            "from matplotlib import pyplot as plt",
+        }
+    )
 
     lines.append("")
     lines.append("")
