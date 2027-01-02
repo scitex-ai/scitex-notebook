@@ -34,6 +34,9 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 autodoc_mock_imports = ["scitex_clew", "mcp"]
 autosummary_generate = True
 
+# Link source listings back to the indexed implementation sections.
+viewcode_follow_imported_members = False
+
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
 html_css_files = ["font-free.css"]

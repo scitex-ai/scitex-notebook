@@ -87,7 +87,7 @@
 
 
 <div class="viewcode-block" id="parse_notebook">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.parse_notebook">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._parse.parse_notebook">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">parse_notebook</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Parse a .ipynb file and extract code cells.</span>
 
@@ -134,7 +134,7 @@
 
 
 <div class="viewcode-block" id="get_code_cells">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.get_code_cells">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._parse.get_code_cells">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_code_cells</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""Parse notebook and return only code cells.</span>
 
@@ -153,7 +153,7 @@
 
 
 <div class="viewcode-block" id="get_notebook_name">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.get_notebook_name">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._parse.get_notebook_name">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_notebook_name</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Return the notebook stem name without extension."""</span>
     <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span></div>
