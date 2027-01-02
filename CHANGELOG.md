@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.1] - 2027-01-02
+
+- Fix unified notebook conversion so nested file reads and parenthesized `plt.show()` calls produce valid Python.
+
 ## [0.3.0] - 2027-01-02
 
 - Use `scitex-notebook trace-file` to find the Jupyter cells that produced a file from recorded Clew file reads and writes.
