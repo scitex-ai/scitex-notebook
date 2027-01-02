@@ -31,7 +31,7 @@ Quick Example
    print(compiled.to_script())
 
 Indices
-=======
+========
 
 * :ref:`genindex`
 * :ref:`modindex`
