@@ -7,6 +7,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.4] - 2027-01-02
+
+- Keep lines that start with `!` or `%` inside triple-quoted strings when exporting notebooks to Python.
+- Fix notebook exports when a command line contains a lone quote.
+
 ## [0.3.3] - 2027-01-02
 
 - Fix Python exports from notebooks that import inside functions, use multiline imports, or use `__future__` imports.
