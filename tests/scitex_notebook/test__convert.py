@@ -680,29 +680,48 @@ def test_unified_conversion_extracts_future_statements(
     )
 
 
-# EOF
-
-
 @pytest.mark.parametrize("mode", ["per_cell", "unified"])
 @pytest.mark.parametrize(
-    ("literal", "expected"),
+    ("commands", "literal", "expected"),
     [
-        ('"""first\n  second\n  \nlast"""', "first\n  second\n  \nlast"),
+        ("", '"""first\n  second\n  \nlast"""', "first\n  second\n  \nlast"),
         (
+            "",
             'r"""first\n%matplotlib inline\n!echo text"""',
             "first\n%matplotlib inline\n!echo text",
         ),
-        ('f"""first\n{2 + 3}\nlast"""', "first\n5\nlast"),
-        ('"""左\u2028右"""', "左\u2028右"),
+        ("", 'f"""first\n{2 + 3}\nlast"""', "first\n5\nlast"),
+        ("", '"""左\u2028右"""', "左\u2028右"),
+        (
+            "!echo don't\n",
+            '"""first\n!echo keep this"""',
+            "first\n!echo keep this",
+        ),
+        (
+            r"!echo don\'t" + "\n",
+            '"""first\n!echo keep this"""',
+            "first\n!echo keep this",
+        ),
+        (
+            '%time (\n!echo """\n',
+            'r"""first\n%keep this\n!and this\nlast"""',
+            "first\n%keep this\n!and this\nlast",
+        ),
+        (
+            r"!echo \$HOME" + "\n",
+            'f"""first\n!keep {2 + 3}\n%last"""',
+            "first\n!keep 5\n%last",
+        ),
     ],
 )
 def test_conversion_preserves_multiline_literal_value(
-    tmp_path, mode, literal, expected
+    tmp_path, mode, commands, literal, expected
 ):
     # Arrange
     notebook = tmp_path / "analysis.ipynb"
+    source = f"{commands}value = {literal}\n!echo done"
     notebook.write_text(
-        json.dumps({"cells": [{"cell_type": "code", "source": f"value = {literal}"}]}),
+        json.dumps({"cells": [{"cell_type": "code", "source": source}]}),
         encoding="utf-8",
     )
 
@@ -716,3 +735,6 @@ def test_conversion_preserves_multiline_literal_value(
 
     # Assert
     assert value == expected
+
+
+# EOF

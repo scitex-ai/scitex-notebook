@@ -395,11 +395,39 @@ def _indent_source(source: str) -> list[str]:
 def _clean_source(source: str) -> str:
     """Strip IPython magics outside string literals."""
     source = source.replace("\r\n", "\n").replace("\r", "\n")
-    protected = _string_continuation_lines(source)
-    return "\n".join(
-        "" if number not in protected and _MAGIC_RE.match(line) else line
-        for number, line in enumerate(source.split("\n"), start=1)
-    )
+    lines = source.split("\n")
+    commands = set()
+    for number, line in enumerate(lines, start=1):
+        match = _MAGIC_RE.match(line)
+        if match:
+            commands.add((number, match.end() - 1))
+
+    # The command body may contain quotes or other syntax that Python cannot scan.
+    # Remove each command as soon as its leading token is recognized, then rescan.
+    while commands:
+        interpolated_depth = 0
+        try:
+            tokens = tokenize.generate_tokens(StringIO("\n".join(lines)).readline)
+            for token in tokens:
+                kind = tokenize.tok_name[token.type]
+                if kind in {"FSTRING_START", "TSTRING_START"}:
+                    interpolated_depth += 1
+                elif kind in {"FSTRING_END", "TSTRING_END"}:
+                    interpolated_depth -= 1
+                elif (
+                    interpolated_depth == 0
+                    and token.start in commands
+                    and token.string in {"%", "!"}
+                ):
+                    lines[token.start[0] - 1] = ""
+                    commands.remove(token.start)
+                    break
+            else:
+                break
+        except (tokenize.TokenError, IndentationError):
+            break
+
+    return "\n".join(lines)
 
 
 def _script_header(path: Path) -> List[str]:
