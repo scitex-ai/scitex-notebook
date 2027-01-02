@@ -1,0 +1,63 @@
+.wy-nav-top .mobile-menu-button {
+  float: left;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.wy-nav-top .mobile-menu-button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+/* The RTD theme normally renders these controls with bundled icon fonts. */
+.fa-home::before,
+.icon-home::before {
+  content: "⌂";
+}
+.fa-arrow-circle-left::before,
+.icon-circle-arrow-left::before {
+  content: "←";
+}
+.fa-arrow-circle-right::before,
+.icon-circle-arrow-right::before {
+  content: "→";
+}
+.wy-menu-vertical li a button.toctree-expand::before {
+  content: "+";
+}
+.wy-menu-vertical li.current > a button.toctree-expand::before,
+.wy-menu-vertical li.on a button.toctree-expand::before {
+  content: "−";
+}
+.rst-content .admonition-title::before,
+.wy-inline-validate.wy-inline-validate-info .wy-input-context::before,
+.wy-inline-validate.wy-inline-validate-warning .wy-input-context::before {
+  content: "!";
+}
+.rst-content code.download span:first-child::before,
+.rst-content tt.download span:first-child::before {
+  content: "↓";
+}
+.wy-inline-validate.wy-inline-validate-danger .wy-input-context::before {
+  content: "×";
+}
+.wy-inline-validate.wy-inline-validate-success .wy-input-context::before {
+  content: "✓";
+}
+.fa-caret-down::before,
+.icon-caret-down::before,
+.wy-dropdown .caret::before,
+.wy-side-nav-search
+  > div.switch-menus
+  > div:is(.language-switch, .version-switch):has(> select)::after {
+  content: "▾";
+}
+.rst-content.style-external-links a.reference.external::after {
+  content: "↗";
+}
