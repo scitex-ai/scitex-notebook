@@ -16,6 +16,7 @@ Mock decisions:
   - No behaviour test was deleted.
 """
 
+import ast
 import json
 from dataclasses import dataclass, field
 from typing import Any, Dict, List
@@ -449,3 +450,45 @@ def test_convert_notebook_dag_with_history_emits_auto_compiled_docstring(tmp_pat
 
 
 # EOF
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            '描画(pd.read_csv("temperature.csv").to_dict("records"), "plot.png")',
+            '描画(stx.io.load("temperature.csv").to_dict("records"), "plot.png")',
+        ),
+        (
+            'np.save("copy.npy", np.load("input.npy") + 1); report()',
+            'stx.io.save(stx.io.load("input.npy") + 1, "copy.npy"); report()',
+        ),
+        (
+            "if display: plt.show(); report()",
+            "if display: pass; report()",
+        ),
+        (
+            "text = 'pd.read_csv(\"example.csv\")'",
+            "text = 'pd.read_csv(\"example.csv\")'",
+        ),
+    ],
+)
+def test_unified_conversion_preserves_executable_code(tmp_path, source, expected):
+    # Arrange
+    notebook = tmp_path / "analysis.ipynb"
+    notebook.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": source}]}),
+        encoding="utf-8",
+    )
+
+    # Act
+    script = convert_notebook(notebook, mode="unified")
+    compile(script, str(notebook.with_suffix(".py")), "exec")
+    tree = ast.parse(script)
+    main = next(node for node in tree.body if isinstance(node, ast.FunctionDef))
+    statements = main.body[1:-1]  # Omit the generated docstring and return.
+
+    # Assert
+    assert [ast.dump(line) for line in statements] == [
+        ast.dump(line) for line in ast.parse(expected).body
+    ]
