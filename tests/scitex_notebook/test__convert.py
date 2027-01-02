@@ -607,4 +607,77 @@ def test_unified_conversion_keeps_import_scope(
     assert (imports, inside_main in statements) == (top_level, True)
 
 
+FUTURE_IMPORT_CASES = [
+    (
+        "shared_line",
+        ['"説明"; from __future__ import annotations; result = "kept"'],
+        ["from __future__ import annotations"],
+        "result = 'kept'",
+    ),
+    (
+        "continued",
+        ["from \\\n    __future__ import annotations\nresult = 'continued'"],
+        ["from __future__ import annotations"],
+        "result = 'continued'",
+    ),
+    (
+        "parenthesized",
+        ["from __future__ import (\n    annotations,\n); result = 'parenthesized'"],
+        ["from __future__ import annotations"],
+        "result = 'parenthesized'",
+    ),
+    (
+        "multiple_cells",
+        [
+            "from __future__ import (annotations)\nresult = 'first'",
+            "from __future__ import annotations; from __future__ import division;\n"
+            "result += ' second'",
+        ],
+        ["from __future__ import annotations", "from __future__ import division"],
+        "result += ' second'",
+    ),
+    (
+        "string",
+        ["result = 'from __future__ import annotations'"],
+        [],
+        "result = 'from __future__ import annotations'",
+    ),
+]
+
+
+@pytest.mark.parametrize(
+    ("case", "sources", "expected_futures", "expected_statement"),
+    FUTURE_IMPORT_CASES,
+    ids=[case[0] for case in FUTURE_IMPORT_CASES],
+)
+def test_unified_conversion_extracts_future_statements(
+    tmp_path, case, sources, expected_futures, expected_statement
+):
+    # Arrange
+    notebook = tmp_path / f"{case}.ipynb"
+    cells = [{"cell_type": "code", "source": source} for source in sources]
+    notebook.write_text(json.dumps({"cells": cells}), encoding="utf-8")
+
+    # Act
+    script = convert_notebook(notebook, mode="unified")
+    compile(script, str(notebook), "exec")
+    module = ast.parse(script)
+    future_header = [
+        ast.unparse(node) for node in module.body[1 : 1 + len(expected_futures)]
+    ]
+    main = next(node for node in module.body if isinstance(node, ast.FunctionDef))
+    statements = [ast.unparse(node) for node in main.body]
+    future_count = sum(
+        isinstance(node, ast.ImportFrom) and node.module == "__future__"
+        for node in ast.walk(module)
+    )
+
+    # Assert
+    assert (future_header, future_count, expected_statement in statements) == (
+        expected_futures,
+        len(expected_futures),
+        True,
+    )
+
+
 # EOF
