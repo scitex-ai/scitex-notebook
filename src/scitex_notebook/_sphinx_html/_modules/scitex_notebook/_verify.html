@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_notebook._verify &mdash; scitex-notebook 0.2.0 documentation</title>
+  <title>scitex_notebook._verify &mdash; scitex-notebook 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/documentation_options.js?v=0926e583"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -70,7 +70,7 @@
              
   <h1>Source code for scitex_notebook._verify</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="sd">&quot;&quot;&quot;Verify notebook sessions and check for untracked IO.&quot;&quot;&quot;</span>
+<span class="sd">"""Verify notebook sessions and check for untracked IO."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
@@ -82,9 +82,9 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">._parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_code_cells</span>
 
 <span class="c1"># Patterns for scitex.io calls</span>
-<span class="n">_IO_LOAD_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;(?:scitex|stx)\.io\.load\s*\(&quot;</span><span class="p">)</span>
-<span class="n">_IO_SAVE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;(?:scitex|stx)\.io\.save\s*\(&quot;</span><span class="p">)</span>
-<span class="n">_SESSION_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">&quot;@(?:scitex|stx)\.session&quot;</span><span class="p">)</span>
+<span class="n">_IO_LOAD_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:scitex|stx)\.io\.load\s*\("</span><span class="p">)</span>
+<span class="n">_IO_SAVE_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?:scitex|stx)\.io\.save\s*\("</span><span class="p">)</span>
+<span class="n">_SESSION_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"@(?:scitex|stx)\.session"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="verify_notebook">
@@ -95,9 +95,9 @@
     <span class="n">db</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
     <span class="n">verify_run_fn</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Verify all clew sessions associated with a notebook.</span>
+<span class="w">    </span><span class="sd">"""Verify all clew sessions associated with a notebook.</span>
 
-<span class="sd">    Finds all runs in the clew DB whose metadata contains this notebook&#39;s</span>
+<span class="sd">    Finds all runs in the clew DB whose metadata contains this notebook's</span>
 <span class="sd">    path, then runs L1 (cache) verification on each.</span>
 
 <span class="sd">    Parameters</span>
@@ -116,7 +116,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    list of dict</span>
 <span class="sd">        Verification results per session.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">db</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">verify_run_fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_clew</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_db</span><span class="p">,</span> <span class="n">verify_run</span>
 
@@ -131,22 +131,22 @@
     <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">verification</span> <span class="o">=</span> <span class="n">verify_run_fn</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">])</span>
+            <span class="n">verification</span> <span class="o">=</span> <span class="n">verify_run_fn</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">])</span>
             <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">],</span>
-                    <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="n">verification</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
-                    <span class="s2">&quot;is_verified&quot;</span><span class="p">:</span> <span class="n">verification</span><span class="o">.</span><span class="n">is_verified</span><span class="p">,</span>
-                    <span class="s2">&quot;started_at&quot;</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;started_at&quot;</span><span class="p">),</span>
+                    <span class="s2">"session_id"</span><span class="p">:</span> <span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">],</span>
+                    <span class="s2">"status"</span><span class="p">:</span> <span class="n">verification</span><span class="o">.</span><span class="n">status</span><span class="o">.</span><span class="n">value</span><span class="p">,</span>
+                    <span class="s2">"is_verified"</span><span class="p">:</span> <span class="n">verification</span><span class="o">.</span><span class="n">is_verified</span><span class="p">,</span>
+                    <span class="s2">"started_at"</span><span class="p">:</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"started_at"</span><span class="p">),</span>
                 <span class="p">}</span>
             <span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
             <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">&quot;session_id&quot;</span><span class="p">:</span> <span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">],</span>
-                    <span class="s2">&quot;status&quot;</span><span class="p">:</span> <span class="s2">&quot;error&quot;</span><span class="p">,</span>
-                    <span class="s2">&quot;is_verified&quot;</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
-                    <span class="s2">&quot;error&quot;</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span>
+                    <span class="s2">"session_id"</span><span class="p">:</span> <span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">],</span>
+                    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"error"</span><span class="p">,</span>
+                    <span class="s2">"is_verified"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                    <span class="s2">"error"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">exc</span><span class="p">),</span>
                 <span class="p">}</span>
             <span class="p">)</span>
 
@@ -157,7 +157,7 @@
 <div class="viewcode-block" id="check_notebook">
 <a class="viewcode-back" href="../../api.html#scitex_notebook.check_notebook">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">check_notebook</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find cells with scitex.io calls not wrapped in @scitex.session.</span>
+<span class="w">    </span><span class="sd">"""Find cells with scitex.io calls not wrapped in @scitex.session.</span>
 
 <span class="sd">    Parameters</span>
 <span class="sd">    ----------</span>
@@ -168,12 +168,12 @@
 <span class="sd">    -------</span>
 <span class="sd">    list of dict</span>
 <span class="sd">        Cells with untracked IO: {index, has_load, has_save, has_session}.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="n">cells</span> <span class="o">=</span> <span class="n">get_code_cells</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
     <span class="n">issues</span> <span class="o">=</span> <span class="p">[]</span>
 
     <span class="k">for</span> <span class="n">cell</span> <span class="ow">in</span> <span class="n">cells</span><span class="p">:</span>
-        <span class="n">source</span> <span class="o">=</span> <span class="n">cell</span><span class="p">[</span><span class="s2">&quot;source&quot;</span><span class="p">]</span>
+        <span class="n">source</span> <span class="o">=</span> <span class="n">cell</span><span class="p">[</span><span class="s2">"source"</span><span class="p">]</span>
         <span class="n">has_load</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_IO_LOAD_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">source</span><span class="p">))</span>
         <span class="n">has_save</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_IO_SAVE_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">source</span><span class="p">))</span>
         <span class="n">has_session</span> <span class="o">=</span> <span class="nb">bool</span><span class="p">(</span><span class="n">_SESSION_RE</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">source</span><span class="p">))</span>
@@ -181,10 +181,10 @@
         <span class="k">if</span> <span class="p">(</span><span class="n">has_load</span> <span class="ow">or</span> <span class="n">has_save</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">has_session</span><span class="p">:</span>
             <span class="n">issues</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                 <span class="p">{</span>
-                    <span class="s2">&quot;index&quot;</span><span class="p">:</span> <span class="n">cell</span><span class="p">[</span><span class="s2">&quot;index&quot;</span><span class="p">],</span>
-                    <span class="s2">&quot;has_load&quot;</span><span class="p">:</span> <span class="n">has_load</span><span class="p">,</span>
-                    <span class="s2">&quot;has_save&quot;</span><span class="p">:</span> <span class="n">has_save</span><span class="p">,</span>
-                    <span class="s2">&quot;has_session&quot;</span><span class="p">:</span> <span class="n">has_session</span><span class="p">,</span>
+                    <span class="s2">"index"</span><span class="p">:</span> <span class="n">cell</span><span class="p">[</span><span class="s2">"index"</span><span class="p">],</span>
+                    <span class="s2">"has_load"</span><span class="p">:</span> <span class="n">has_load</span><span class="p">,</span>
+                    <span class="s2">"has_save"</span><span class="p">:</span> <span class="n">has_save</span><span class="p">,</span>
+                    <span class="s2">"has_session"</span><span class="p">:</span> <span class="n">has_session</span><span class="p">,</span>
                 <span class="p">}</span>
             <span class="p">)</span>
 
@@ -193,27 +193,27 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_runs_for_notebook</span><span class="p">(</span><span class="n">db</span><span class="p">,</span> <span class="n">notebook_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Query clew DB for runs associated with a notebook path.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Query clew DB for runs associated with a notebook path."""</span>
     <span class="n">runs</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">list_runs</span><span class="p">(</span><span class="n">limit</span><span class="o">=</span><span class="mi">1000</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
-        <span class="n">meta_str</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;metadata&quot;</span><span class="p">)</span>
+        <span class="n">meta_str</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">)</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">meta_str</span><span class="p">:</span>
             <span class="c1"># Also check script_path for notebook path</span>
-            <span class="n">sp</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;script_path&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">sp</span> <span class="ow">and</span> <span class="n">sp</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">&quot;.ipynb&quot;</span><span class="p">):</span>
+            <span class="n">sp</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"script_path"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">sp</span> <span class="ow">and</span> <span class="n">sp</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".ipynb"</span><span class="p">):</span>
                 <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">sp</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span> <span class="o">==</span> <span class="n">notebook_path</span><span class="p">:</span>
                     <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
             <span class="k">continue</span>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">meta</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">meta_str</span><span class="p">)</span>
-            <span class="n">nb_path</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;notebook_path&quot;</span><span class="p">)</span>
+            <span class="n">nb_path</span> <span class="o">=</span> <span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"notebook_path"</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">nb_path</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">nb_path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span> <span class="o">==</span> <span class="n">notebook_path</span><span class="p">:</span>
                 <span class="n">result</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">)</span>
         <span class="k">except</span> <span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">JSONDecodeError</span><span class="p">,</span> <span class="ne">TypeError</span><span class="p">):</span>
             <span class="k">continue</span>
 
-    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;started_at&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">))</span>
+    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">r</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"started_at"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span>
 
 
 <span class="c1"># EOF</span>

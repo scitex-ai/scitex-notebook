@@ -5,14 +5,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_notebook._compile &mdash; scitex-notebook 0.2.0 documentation</title>
+  <title>scitex_notebook._compile &mdash; scitex-notebook 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="../../_static/documentation_options.js?v=0926e583"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -70,16 +70,16 @@
              
   <h1>Source code for scitex_notebook._compile</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
-<span class="sd">&quot;&quot;&quot;Compile notebook execution history into a DAG from clew DB timestamps.&quot;&quot;&quot;</span>
+<span class="sd">"""Compile notebook execution history into a DAG from clew DB timestamps."""</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">scitex_logging</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">slogging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
 
-<span class="n">logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
+<span class="n">log</span> <span class="o">=</span> <span class="n">slogging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="vm">__name__</span><span class="p">)</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">._verify</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_runs_for_notebook</span>
 
@@ -88,7 +88,7 @@
 <a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CompiledNotebook</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Result of compiling a notebook&#39;s execution history.</span>
+<span class="w">    </span><span class="sd">"""Result of compiling a notebook's execution history.</span>
 
 <span class="sd">    Attributes</span>
 <span class="sd">    ----------</span>
@@ -100,7 +100,7 @@
 <span class="sd">        Adjacency list: {session_id: [dependent_session_ids]}.</span>
 <span class="sd">    runs : list of dict</span>
 <span class="sd">        Run records sorted by execution time.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
 
     <span class="n">notebook_path</span><span class="p">:</span> <span class="nb">str</span>
     <span class="n">execution_order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
@@ -110,52 +110,52 @@
 <div class="viewcode-block" id="CompiledNotebook.to_script">
 <a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook.to_script">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_script</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate a .py script with sessions in DAG order.&quot;&quot;&quot;</span>
+<span class="w">        </span><span class="sd">"""Generate a .py script with sessions in DAG order."""</span>
         <span class="n">topo_order</span> <span class="o">=</span> <span class="n">_topological_sort</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dag</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution_order</span><span class="p">)</span>
         <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">&quot;#!/usr/bin/env python3&quot;</span><span class="p">,</span>
-            <span class="s1">&#39;&quot;&quot;&quot;Auto-compiled from notebook execution history.&quot;&quot;&quot;&#39;</span><span class="p">,</span>
-            <span class="s2">&quot;&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;import scitex as stx&quot;</span><span class="p">,</span>
-            <span class="s2">&quot;&quot;</span><span class="p">,</span>
+            <span class="s2">"#!/usr/bin/env python3"</span><span class="p">,</span>
+            <span class="s1">'"""Auto-compiled from notebook execution history."""'</span><span class="p">,</span>
+            <span class="s2">""</span><span class="p">,</span>
+            <span class="s2">"import scitex as stx"</span><span class="p">,</span>
+            <span class="s2">""</span><span class="p">,</span>
         <span class="p">]</span>
 
         <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">sid</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">topo_order</span><span class="p">):</span>
             <span class="n">run</span> <span class="o">=</span> <span class="n">_find_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">runs</span><span class="p">,</span> <span class="n">sid</span><span class="p">)</span>
-            <span class="n">script_path</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;script_path&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)</span> <span class="k">if</span> <span class="n">run</span> <span class="k">else</span> <span class="s2">&quot;&quot;</span>
-            <span class="n">func_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;step_</span><span class="si">{</span><span class="n">idx</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">_safe_name</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span>
+            <span class="n">script_path</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"script_path"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="k">if</span> <span class="n">run</span> <span class="k">else</span> <span class="s2">""</span>
+            <span class="n">func_name</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"step_</span><span class="si">{</span><span class="n">idx</span><span class="si">:</span><span class="s2">02d</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="n">_safe_name</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
 
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;@stx.session&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;def </span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2">():&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;    &quot;&quot;&quot;Session: </span><span class="si">{</span><span class="n">sid</span><span class="si">}</span><span class="s1">&quot;&quot;&quot;&#39;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    # Original script: </span><span class="si">{</span><span class="n">script_path</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;    pass&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2">()&quot;</span><span class="p">)</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;&quot;</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"@stx.session"</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"def </span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2">():"</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    """Session: </span><span class="si">{</span><span class="n">sid</span><span class="si">}</span><span class="s1">"""'</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    # Original script: </span><span class="si">{</span><span class="n">script_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"    pass"</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">func_name</span><span class="si">}</span><span class="s2">()"</span><span class="p">)</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CompiledNotebook.to_mermaid">
 <a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook.to_mermaid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_mermaid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generate a Mermaid DAG diagram of execution flow.&quot;&quot;&quot;</span>
-        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;graph TD&quot;</span><span class="p">]</span>
+<span class="w">        </span><span class="sd">"""Generate a Mermaid DAG diagram of execution flow."""</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"graph TD"</span><span class="p">]</span>
         <span class="k">for</span> <span class="n">sid</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution_order</span><span class="p">:</span>
             <span class="n">run</span> <span class="o">=</span> <span class="n">_find_run</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">runs</span><span class="p">,</span> <span class="n">sid</span><span class="p">)</span>
             <span class="n">label</span> <span class="o">=</span> <span class="n">_short_id</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">run</span><span class="p">:</span>
-                <span class="n">started</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">&quot;started_at&quot;</span><span class="p">,</span> <span class="s2">&quot;&quot;</span><span class="p">)[:</span><span class="mi">19</span><span class="p">]</span>
-                <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="n">_short_id</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;br/&gt;</span><span class="si">{</span><span class="n">started</span><span class="si">}</span><span class="s2">&quot;</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">&#39;    </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s1">[&quot;</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">&quot;]&#39;</span><span class="p">)</span>
+                <span class="n">started</span> <span class="o">=</span> <span class="n">run</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"started_at"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)[:</span><span class="mi">19</span><span class="p">]</span>
+                <span class="n">label</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_short_id</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s2">&lt;br/&gt;</span><span class="si">{</span><span class="n">started</span><span class="si">}</span><span class="s2">"</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s1">'    </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">sid</span><span class="p">)</span><span class="si">}</span><span class="s1">["</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s1">"]'</span><span class="p">)</span>
 
         <span class="k">for</span> <span class="n">parent</span><span class="p">,</span> <span class="n">children</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dag</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">children</span><span class="p">:</span>
-                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">&quot;    </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span><span class="si">}</span><span class="s2"> --&gt; </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">child</span><span class="p">)</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
+                <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"    </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">parent</span><span class="p">)</span><span class="si">}</span><span class="s2"> --&gt; </span><span class="si">{</span><span class="n">_mermaid_id</span><span class="p">(</span><span class="n">child</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="k">return</span> <span class="s2">&quot;</span><span class="se">\n</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span></div>
 </div>
 
 
@@ -163,7 +163,7 @@
 <div class="viewcode-block" id="compile_notebook">
 <a class="viewcode-back" href="../../api.html#scitex_notebook.compile_notebook">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compile_notebook</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">db</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompiledNotebook</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Compile a notebook&#39;s execution history into a DAG.</span>
+<span class="w">    </span><span class="sd">"""Compile a notebook's execution history into a DAG.</span>
 
 <span class="sd">    Queries the clew DB for all sessions associated with this notebook,</span>
 <span class="sd">    sorts by timestamp, and builds a dependency DAG based on shared</span>
@@ -182,7 +182,7 @@
 <span class="sd">    -------</span>
 <span class="sd">    CompiledNotebook</span>
 <span class="sd">        Compiled execution history with DAG and execution order.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="n">db</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">scitex_clew</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_db</span>
 
@@ -194,7 +194,7 @@
     <span class="k">if</span> <span class="ow">not</span> <span class="n">runs</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">CompiledNotebook</span><span class="p">(</span><span class="n">notebook_path</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">path</span><span class="p">))</span>
 
-    <span class="n">execution_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
+    <span class="n">execution_order</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">]</span>
     <span class="n">dag</span> <span class="o">=</span> <span class="n">_build_dag</span><span class="p">(</span><span class="n">runs</span><span class="p">,</span> <span class="n">db</span><span class="p">)</span>
 
     <span class="k">return</span> <span class="n">CompiledNotebook</span><span class="p">(</span>
@@ -207,29 +207,29 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_build_dag</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">],</span> <span class="n">db</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Build DAG from IO dependencies between sessions.</span>
+<span class="w">    </span><span class="sd">"""Build DAG from IO dependencies between sessions.</span>
 
 <span class="sd">    Session A -&gt; Session B if A produced a file that B consumed.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
-    <span class="n">dag</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">}</span>
-    <span class="n">session_ids</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">}</span>
+<span class="sd">    """</span>
+    <span class="n">dag</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">}</span>
+    <span class="n">session_ids</span> <span class="o">=</span> <span class="p">{</span><span class="n">r</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">}</span>
 
     <span class="c1"># Map: output file -&gt; producing session</span>
     <span class="n">output_producers</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
-        <span class="n">outputs</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_file_hashes</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">],</span> <span class="n">role</span><span class="o">=</span><span class="s2">&quot;output&quot;</span><span class="p">)</span>
+        <span class="n">outputs</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_file_hashes</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">],</span> <span class="n">role</span><span class="o">=</span><span class="s2">"output"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">file_path</span> <span class="ow">in</span> <span class="n">outputs</span><span class="p">:</span>
-            <span class="n">output_producers</span><span class="p">[</span><span class="n">file_path</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]</span>
+            <span class="n">output_producers</span><span class="p">[</span><span class="n">file_path</span><span class="p">]</span> <span class="o">=</span> <span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span>
 
-    <span class="c1"># For each session&#39;s inputs, find the producer</span>
+    <span class="c1"># For each session's inputs, find the producer</span>
     <span class="k">for</span> <span class="n">run</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
-        <span class="n">inputs</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_file_hashes</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">],</span> <span class="n">role</span><span class="o">=</span><span class="s2">&quot;input&quot;</span><span class="p">)</span>
+        <span class="n">inputs</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">get_file_hashes</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">],</span> <span class="n">role</span><span class="o">=</span><span class="s2">"input"</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">file_path</span> <span class="ow">in</span> <span class="n">inputs</span><span class="p">:</span>
             <span class="n">producer</span> <span class="o">=</span> <span class="n">output_producers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">file_path</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">producer</span> <span class="ow">and</span> <span class="n">producer</span> <span class="o">!=</span> <span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">producer</span> <span class="ow">and</span> <span class="n">producer</span> <span class="o">!=</span> <span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]:</span>
                 <span class="k">if</span> <span class="n">producer</span> <span class="ow">in</span> <span class="n">session_ids</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dag</span><span class="p">[</span><span class="n">producer</span><span class="p">]:</span>
-                        <span class="n">dag</span><span class="p">[</span><span class="n">producer</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">])</span>
+                    <span class="k">if</span> <span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">dag</span><span class="p">[</span><span class="n">producer</span><span class="p">]:</span>
+                        <span class="n">dag</span><span class="p">[</span><span class="n">producer</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">run</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">])</span>
 
     <span class="k">return</span> <span class="n">dag</span>
 
@@ -237,10 +237,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">_topological_sort</span><span class="p">(</span>
     <span class="n">dag</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span> <span class="n">fallback_order</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Topological sort of DAG, falling back to timestamp order.</span>
+<span class="w">    </span><span class="sd">"""Topological sort of DAG, falling back to timestamp order.</span>
 
 <span class="sd">    Detects cycles and warns if nodes are unreachable due to cycles.</span>
-<span class="sd">    &quot;&quot;&quot;</span>
+<span class="sd">    """</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">collections</span><span class="w"> </span><span class="kn">import</span> <span class="n">deque</span> <span class="k">as</span> <span class="n">_deque</span>  <span class="c1"># noqa: STX-I007</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">warnings</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn</span> <span class="k">as</span> <span class="n">_warn</span>  <span class="c1"># noqa: STX-I007</span>
 
@@ -253,7 +253,7 @@
             <span class="n">in_degree</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">child</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
             <span class="n">in_degree</span><span class="p">[</span><span class="n">child</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
 
-    <span class="c1"># Kahn&#39;s algorithm with fallback_order as tiebreaker</span>
+    <span class="c1"># Kahn's algorithm with fallback_order as tiebreaker</span>
     <span class="n">order_map</span> <span class="o">=</span> <span class="p">{</span><span class="n">sid</span><span class="p">:</span> <span class="n">i</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">sid</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">fallback_order</span><span class="p">)}</span>
     <span class="n">queue</span> <span class="o">=</span> <span class="n">_deque</span><span class="p">(</span>
         <span class="nb">sorted</span><span class="p">(</span>
@@ -281,9 +281,9 @@
     <span class="n">cyclic_nodes</span> <span class="o">=</span> <span class="n">all_nodes</span> <span class="o">-</span> <span class="n">sorted_nodes</span>
     <span class="k">if</span> <span class="n">cyclic_nodes</span><span class="p">:</span>
         <span class="n">_warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">&quot;Cyclic dependencies detected among sessions: &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">cyclic_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2">. These sessions will be appended &quot;</span>
-            <span class="sa">f</span><span class="s2">&quot;in timestamp order.&quot;</span><span class="p">,</span>
+            <span class="sa">f</span><span class="s2">"Cyclic dependencies detected among sessions: "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">cyclic_nodes</span><span class="p">)</span><span class="si">}</span><span class="s2">. These sessions will be appended "</span>
+            <span class="sa">f</span><span class="s2">"in timestamp order."</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
 
@@ -295,26 +295,26 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_find_run</span><span class="p">(</span><span class="n">runs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">],</span> <span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">]:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Find a run by session ID.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Find a run by session ID."""</span>
     <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">runs</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">&quot;session_id&quot;</span><span class="p">]</span> <span class="o">==</span> <span class="n">session_id</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">r</span><span class="p">[</span><span class="s2">"session_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">session_id</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">r</span>
     <span class="k">return</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_safe_name</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert session ID to a valid Python identifier fragment.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">session_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;-&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>
+<span class="w">    </span><span class="sd">"""Convert session ID to a valid Python identifier fragment."""</span>
+    <span class="k">return</span> <span class="n">session_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)[:</span><span class="mi">20</span><span class="p">]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_short_id</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Shorten session ID for display.&quot;&quot;&quot;</span>
+<span class="w">    </span><span class="sd">"""Shorten session ID for display."""</span>
     <span class="k">return</span> <span class="n">session_id</span><span class="p">[:</span><span class="mi">20</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">session_id</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">20</span> <span class="k">else</span> <span class="n">session_id</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_mermaid_id</span><span class="p">(</span><span class="n">session_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">&quot;&quot;&quot;Convert session ID to valid Mermaid node ID.&quot;&quot;&quot;</span>
-    <span class="k">return</span> <span class="n">session_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;-&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">&quot;.&quot;</span><span class="p">,</span> <span class="s2">&quot;_&quot;</span><span class="p">)</span>
+<span class="w">    </span><span class="sd">"""Convert session ID to valid Mermaid node ID."""</span>
+    <span class="k">return</span> <span class="n">session_id</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"."</span><span class="p">,</span> <span class="s2">"_"</span><span class="p">)</span>
 
 
 <span class="c1"># EOF</span>
