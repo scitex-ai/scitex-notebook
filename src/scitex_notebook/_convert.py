@@ -405,23 +405,27 @@ def _clean_source(source: str) -> str:
     # The command body may contain quotes or other syntax that Python cannot scan.
     # Remove each command as soon as its leading token is recognized, then rescan.
     while commands:
-        interpolated_depth = 0
+        at_statement_start = True
         try:
             tokens = tokenize.generate_tokens(StringIO("\n".join(lines)).readline)
             for token in tokens:
-                kind = tokenize.tok_name[token.type]
-                if kind in {"FSTRING_START", "TSTRING_START"}:
-                    interpolated_depth += 1
-                elif kind in {"FSTRING_END", "TSTRING_END"}:
-                    interpolated_depth -= 1
-                elif (
-                    interpolated_depth == 0
+                if token.type in {
+                    tokenize.NL,
+                    tokenize.COMMENT,
+                    tokenize.INDENT,
+                    tokenize.DEDENT,
+                }:
+                    continue
+                if (
+                    at_statement_start
                     and token.start in commands
                     and token.string in {"%", "!"}
                 ):
                     lines[token.start[0] - 1] = ""
                     commands.remove(token.start)
                     break
+                # NL marks a physical line break inside a continued expression.
+                at_statement_start = token.type == tokenize.NEWLINE
             else:
                 break
         except (tokenize.TokenError, IndentationError):

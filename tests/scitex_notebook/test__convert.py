@@ -737,4 +737,24 @@ def test_conversion_preserves_multiline_literal_value(
     assert value == expected
 
 
+@pytest.mark.parametrize("mode", ["per_cell", "unified"])
+@pytest.mark.parametrize("expression", ["(10\n % 3\n)", "10 \\\n % 3"])
+def test_conversion_keeps_modulo_on_continued_lines(tmp_path, mode, expression):
+    # Arrange
+    notebook = tmp_path / "analysis.ipynb"
+    source = f"%pwd\nvalue = {expression}\n%pwd"
+    notebook.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": source}]}),
+        encoding="utf-8",
+    )
+
+    # Act
+    tree = ast.parse(convert_notebook(notebook, mode=mode))
+    assignment = next(node for node in ast.walk(tree) if isinstance(node, ast.Assign))
+    result = eval(compile(ast.Expression(assignment.value), str(notebook), "eval"))
+
+    # Assert
+    assert result == 1
+
+
 # EOF
