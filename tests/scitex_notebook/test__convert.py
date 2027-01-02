@@ -681,3 +681,38 @@ def test_unified_conversion_extracts_future_statements(
 
 
 # EOF
+
+
+@pytest.mark.parametrize("mode", ["per_cell", "unified"])
+@pytest.mark.parametrize(
+    ("literal", "expected"),
+    [
+        ('"""first\n  second\n  \nlast"""', "first\n  second\n  \nlast"),
+        (
+            'r"""first\n%matplotlib inline\n!echo text"""',
+            "first\n%matplotlib inline\n!echo text",
+        ),
+        ('f"""first\n{2 + 3}\nlast"""', "first\n5\nlast"),
+        ('"""左\u2028右"""', "左\u2028右"),
+    ],
+)
+def test_conversion_preserves_multiline_literal_value(
+    tmp_path, mode, literal, expected
+):
+    # Arrange
+    notebook = tmp_path / "analysis.ipynb"
+    notebook.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": f"value = {literal}"}]}),
+        encoding="utf-8",
+    )
+
+    # Act
+    script = convert_notebook(notebook, mode=mode)
+    function = next(
+        node for node in ast.parse(script).body if isinstance(node, ast.FunctionDef)
+    )
+    assignment = next(node for node in function.body if isinstance(node, ast.Assign))
+    value = eval(compile(ast.Expression(assignment.value), str(notebook), "eval"))
+
+    # Assert
+    assert value == expected
