@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_notebook._convert &mdash; scitex-notebook 0.3.1 documentation</title>
+  <title>scitex_notebook._convert &mdash; scitex-notebook 0.3.2 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/font-free.css?v=de8e6552" />
@@ -13,7 +13,7 @@
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=4621528c"></script>
+      <script src="../../_static/documentation_options.js?v=71d9d8e6"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -209,15 +209,6 @@
             <span class="n">seen</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">imp</span><span class="p">)</span>
             <span class="n">unique_imports</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">imp</span><span class="p">)</span>
 
-    <span class="c1"># Filter out imports that stx.session provides (plt is injected)</span>
-    <span class="n">filtered_imports</span> <span class="o">=</span> <span class="p">[</span>
-        <span class="n">imp</span>
-        <span class="k">for</span> <span class="n">imp</span> <span class="ow">in</span> <span class="n">unique_imports</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">imp</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"import matplotlib"</span><span class="p">)</span>
-        <span class="ow">and</span> <span class="ow">not</span> <span class="n">imp</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"from matplotlib"</span><span class="p">)</span>
-        <span class="ow">and</span> <span class="s2">"matplotlib.pyplot"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">imp</span>
-    <span class="p">]</span>
-
     <span class="c1"># Build script</span>
     <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span>
         <span class="s2">"#!/usr/bin/env python3"</span><span class="p">,</span>
@@ -226,10 +217,17 @@
         <span class="s2">"import scitex as stx"</span><span class="p">,</span>
     <span class="p">]</span>
 
-    <span class="c1"># Add non-scitex imports</span>
-    <span class="k">for</span> <span class="n">imp</span> <span class="ow">in</span> <span class="n">filtered_imports</span><span class="p">:</span>
-        <span class="k">if</span> <span class="s2">"scitex"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">imp</span><span class="p">:</span>
-            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">imp</span><span class="p">)</span>
+    <span class="c1"># The generated header defines stx, and the session injects pyplot as plt.</span>
+    <span class="n">lines</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span>
+        <span class="n">imp</span>
+        <span class="k">for</span> <span class="n">imp</span> <span class="ow">in</span> <span class="n">unique_imports</span>
+        <span class="k">if</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">imp</span><span class="o">.</span><span class="n">split</span><span class="p">())</span>
+        <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span>
+            <span class="s2">"import scitex as stx"</span><span class="p">,</span>
+            <span class="s2">"import matplotlib.pyplot as plt"</span><span class="p">,</span>
+            <span class="s2">"from matplotlib import pyplot as plt"</span><span class="p">,</span>
+        <span class="p">}</span>
+    <span class="p">)</span>
 
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
     <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>
