@@ -6,14 +6,15 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SciTeX Notebook &mdash; scitex-notebook 0.2.0 documentation</title>
+  <title>SciTeX Notebook &mdash; scitex-notebook 0.3.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/font-free.css?v=de8e6552" />
 
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=938c9ccc"></script>
+      <script src="_static/documentation_options.js?v=0926e583"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -51,8 +52,14 @@
     </nav>
 
     <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
-          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
-          <a href="#">scitex-notebook</a>
+  <button type="button" data-toggle="wy-nav-top" class="mobile-menu-button"
+          aria-label="Toggle navigation">
+    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
+      <path d="M3 5h18M3 12h18M3 19h18" fill="none" stroke="currentColor" stroke-width="2" />
+    </svg>
+  </button>
+  <a href="#">scitex-notebook</a>
+
       </nav>
 
       <div class="wy-nav-content">
@@ -62,7 +69,6 @@
       <li><a href="#" class="icon icon-home" aria-label="Home"></a></li>
       <li class="breadcrumb-item active">SciTeX Notebook</li>
       <li class="wy-breadcrumbs-aside">
-            <a href="_sources/index.rst.txt" rel="nofollow"> View page source</a>
       </li>
   </ul>
   <hr/>
@@ -71,7 +77,7 @@
            <div itemprop="articleBody">
              
   <section id="scitex-notebook">
-<h1>SciTeX Notebook<a class="headerlink" href="#scitex-notebook" title="Link to this heading"></a></h1>
+<h1>SciTeX Notebook<a class="headerlink" href="#scitex-notebook" title="Link to this heading">¶</a></h1>
 <p>Jupyter notebook verification, compilation, and DAG-based conversion.</p>
 <div class="toctree-wrapper compound">
 <p class="caption" role="heading"><span class="caption-text">Contents</span></p>
@@ -86,7 +92,7 @@
 </ul>
 </div>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading"></a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">scitex-notebook</span></code> provides tools to verify, compile, convert, and check
 Jupyter notebooks for reproducibility using the Clew verification system.</p>
 <p>Key concept: notebooks can be executed in any cell order. SciTeX records the
@@ -94,10 +100,10 @@ actual execution order via timestamps and reconstructs the dependency DAG
 afterward — <em>“do what you want, organize later.”</em></p>
 </section>
 <section id="quick-example">
-<h2>Quick Example<a class="headerlink" href="#quick-example" title="Link to this heading"></a></h2>
+<h2>Quick Example<a class="headerlink" href="#quick-example" title="Link to this heading">¶</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">scitex_notebook</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">notebook</span>
 
-<span class="n">compiled</span> <span class="o">=</span> <span class="n">notebook</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">&quot;experiment.ipynb&quot;</span><span class="p">)</span>
+<span class="n">compiled</span> <span class="o">=</span> <span class="n">notebook</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"experiment.ipynb"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">to_mermaid</span><span class="p">())</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">compiled</span><span class="o">.</span><span class="n">to_script</span><span class="p">())</span>
 </pre></div>
@@ -105,7 +111,7 @@ afterward — <em>“do what you want, organize later.”</em></p>
 </section>
 </section>
 <section id="indices">
-<h1>Indices<a class="headerlink" href="#indices" title="Link to this heading"></a></h1>
+<h1>Indices<a class="headerlink" href="#indices" title="Link to this heading">¶</a></h1>
 <ul class="simple">
 <li><p><a class="reference internal" href="genindex.html"><span class="std std-ref">Index</span></a></p></li>
 <li><p><a class="reference internal" href="py-modindex.html"><span class="std std-ref">Module Index</span></a></p></li>

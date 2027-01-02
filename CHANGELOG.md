@@ -7,9 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
+## [0.3.0] - 2027-01-02
 
-- `scitex-notebook trace-file` identifies the recorded notebook cells and files behind an output using Clew.
+- Use `scitex-notebook trace-file` to find the Jupyter cells that produced a file from recorded Clew file reads and writes.
+- Follow the Tokyo temperature notebook in the README to try file tracing with public weather data.
 
 ## [0.2.0] - 2026-12-31
 

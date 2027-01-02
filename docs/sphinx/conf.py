@@ -1,7 +1,9 @@
 """Sphinx configuration for scitex-notebook."""
 
 import os
+import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.abspath("../../src"))
 
@@ -34,6 +36,7 @@ autosummary_generate = True
 
 html_theme = "sphinx_rtd_theme"
 html_static_path = ["_static"]
+html_css_files = ["font-free.css"]
 
 html_theme_options = {
     "navigation_depth": 4,
@@ -46,3 +49,32 @@ intersphinx_mapping = {
 
 napoleon_google_docstring = True
 napoleon_numpy_docstring = True
+
+
+def strip_theme_fonts(app, exception):
+    """Ship the HTML navigation without downloadable fonts."""
+    if exception is not None or app.builder.format != "html":
+        return
+    static = Path(app.outdir) / "_static"
+    for stylesheet in static.rglob("*.css"):
+        css = stylesheet.read_text(encoding="utf-8")
+        font_free = re.sub(r"@font-face\s*\{[^{}]*\}", "", css)
+        font_free = font_free.replace("FontAwesome", "system-ui, sans-serif")
+        if font_free != css:
+            stylesheet.write_text(font_free, encoding="utf-8")
+    for asset in static.rglob("*"):
+        if (
+            asset.suffix in {".eot", ".otf", ".svg", ".ttf", ".woff", ".woff2"}
+            and "fonts" in asset.parts
+        ):
+            asset.unlink()
+
+
+def set_permalink_icon(app):
+    # sphinx-rtd-theme sets a Font Awesome glyph during theme setup.
+    app.config.html_permalinks_icon = "¶"
+
+
+def setup(app):
+    app.connect("builder-inited", set_permalink_icon)
+    app.connect("build-finished", strip_theme_fonts)
