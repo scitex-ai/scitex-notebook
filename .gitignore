@@ -121,6 +121,11 @@ data/*
 **/*.JNB
 **/*.jnb
 
+# The bundled Sphinx pages link to these generated assets.
+!/src/scitex_notebook/_sphinx_html/_sources/*.rst.txt
+!/src/scitex_notebook/_sphinx_html/_static/minus.png
+!/src/scitex_notebook/_sphinx_html/_static/plus.png
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]

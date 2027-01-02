@@ -5,15 +5,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>scitex_notebook._compile &mdash; scitex-notebook 0.3.0 documentation</title>
+  <title>scitex_notebook._compile &mdash; scitex-notebook 0.3.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
-      <link rel="stylesheet" type="text/css" href="../../_static/font-free.css?v=dbf8da54" />
+      <link rel="stylesheet" type="text/css" href="../../_static/font-free.css?v=de8e6552" />
 
   
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0926e583"></script>
+      <script src="../../_static/documentation_options.js?v=4621528c"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/js/theme.js"></script>
@@ -92,7 +92,7 @@
 
 
 <div class="viewcode-block" id="CompiledNotebook">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._compile.CompiledNotebook">[docs]</a>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">CompiledNotebook</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Result of compiling a notebook's execution history.</span>
@@ -115,7 +115,7 @@
     <span class="n">runs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">]</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">list</span><span class="p">)</span>
 
 <div class="viewcode-block" id="CompiledNotebook.to_script">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook.to_script">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._compile.CompiledNotebook.to_script">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_script</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate a .py script with sessions in DAG order."""</span>
         <span class="n">topo_order</span> <span class="o">=</span> <span class="n">_topological_sort</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dag</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">execution_order</span><span class="p">)</span>
@@ -146,7 +146,7 @@
 
 
 <div class="viewcode-block" id="CompiledNotebook.to_mermaid">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.CompiledNotebook.to_mermaid">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._compile.CompiledNotebook.to_mermaid">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_mermaid</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Generate a Mermaid DAG diagram of execution flow."""</span>
         <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"graph TD"</span><span class="p">]</span>
@@ -168,7 +168,7 @@
 
 
 <div class="viewcode-block" id="compile_notebook">
-<a class="viewcode-back" href="../../api.html#scitex_notebook.compile_notebook">[docs]</a>
+<a class="viewcode-back" href="../../api.html#scitex_notebook._compile.compile_notebook">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">compile_notebook</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">db</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CompiledNotebook</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Compile a notebook's execution history into a DAG.</span>
 
