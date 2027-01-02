@@ -10,6 +10,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 ## [0.3.2] - 2027-01-02
 
 - Keep imports from SciTeX packages such as `scitex_clew` when exporting a notebook in unified mode.
+- Keep Matplotlib imports such as `Normalize` and custom pyplot aliases in unified exports.
 
 ## [0.3.1] - 2027-01-02
 

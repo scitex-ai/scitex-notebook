@@ -526,4 +526,39 @@ def test_unified_conversion_keeps_user_imports_from_scitex_packages(tmp_path):
     ]
 
 
+def test_unified_conversion_preserves_other_matplotlib_imports(tmp_path):
+    # Arrange
+    notebook = tmp_path / "figures.ipynb"
+    source = (
+        "import matplotlib as mpl\n"
+        "import matplotlib.pyplot as chart\n"
+        "import matplotlib.pyplot as plt\n"
+        "from matplotlib import pyplot as plt\n"
+        "from matplotlib.colors import Normalize\n"
+        "figure, ax = plt.subplots()\n"
+        "chart.close(figure)\n"
+        "scale = Normalize()"
+    )
+    notebook.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": source}]}),
+        encoding="utf-8",
+    )
+
+    # Act
+    body = ast.parse(convert_notebook(notebook, mode="unified")).body
+    imports = [
+        ast.unparse(node)
+        for node in body
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+    ]
+
+    # Assert
+    assert imports == [
+        "import scitex as stx",
+        "import matplotlib as mpl",
+        "import matplotlib.pyplot as chart",
+        "from matplotlib.colors import Normalize",
+    ]
+
+
 # EOF
