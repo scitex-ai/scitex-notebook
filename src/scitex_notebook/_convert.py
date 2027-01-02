@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import ast
 import re
+import tokenize
 from collections import Counter
+from io import StringIO
 from pathlib import Path
 from typing import List, Union
 
@@ -13,7 +15,7 @@ from ._compile import compile_notebook
 from ._parse import get_code_cells, parse_notebook
 
 # IPython magic patterns to strip
-_MAGIC_RE = re.compile(r"^\s*[%!].*$", re.MULTILINE)
+_MAGIC_RE = re.compile(r"[ \t\f]*[%!]")
 _STATEMENT_SEPARATOR = re.compile(rb"(?:[ \t\f]|\\\r?\n)*(;)(?:[ \t\f]|\\\r?\n)*")
 
 
@@ -113,8 +115,7 @@ def _convert_unified(path: Path) -> str:
                 # Apply SciTeX conversions
                 cell_body = _apply_conversions(cell_body)
                 body_lines.append("")
-                for line in cell_body.splitlines():
-                    body_lines.append(f"    {line}" if line.strip() else "")
+                body_lines.extend(_indent_source(cell_body))
 
             # Track matplotlib usage
             if "plt." in source or "matplotlib" in source:
@@ -243,7 +244,7 @@ def _separate_imports(source: str) -> tuple:
         return [], source
 
     imports = []
-    body_lines = source.splitlines()
+    body_lines = source.split("\n")
     statement_boundaries = Counter(
         line for node in statements for line in {node.lineno, node.end_lineno}
     )
@@ -342,8 +343,7 @@ def _convert_cell_order(path: Path) -> str:
         lines.append("")
         lines.append("@stx.session")
         lines.append(f"def {func_name}():")
-        for line in source.splitlines():
-            lines.append(f"    {line}" if line.strip() else "")
+        lines.extend(_indent_source(source))
         lines.append("    return 0")
         lines.append("")
         lines.append(f"{func_name}()")
@@ -363,9 +363,71 @@ def _convert_dag_order(path: Path, *, db=None) -> str:
     return compiled.to_script()
 
 
+def _string_continuation_lines(source: str) -> set[int]:
+    """Find lines whose leading whitespace belongs to a string token."""
+    protected = set()
+    interpolated_starts = []
+    try:
+        for token in tokenize.generate_tokens(StringIO(source).readline):
+            kind = tokenize.tok_name[token.type]
+            if kind in {"FSTRING_START", "TSTRING_START"}:
+                interpolated_starts.append(token.start[0])
+            elif kind in {"FSTRING_END", "TSTRING_END"}:
+                start = interpolated_starts.pop()
+                protected.update(range(start + 1, token.end[0] + 1))
+            elif token.type == tokenize.STRING:
+                protected.update(range(token.start[0] + 1, token.end[0] + 1))
+    except (tokenize.TokenError, IndentationError):
+        # Non-Python notebook syntax may prevent tokenizing the whole cell.
+        pass
+    return protected
+
+
+def _indent_source(source: str) -> list[str]:
+    """Indent a cell without adding or removing whitespace inside literals."""
+    protected = _string_continuation_lines(source)
+    return [
+        line if number in protected else f"    {line}" if line.strip() else ""
+        for number, line in enumerate(source.split("\n"), start=1)
+    ]
+
+
 def _clean_source(source: str) -> str:
-    """Strip IPython magics and clean up source code."""
-    return _MAGIC_RE.sub("", source)
+    """Strip IPython magics outside string literals."""
+    source = source.replace("\r\n", "\n").replace("\r", "\n")
+    lines = source.split("\n")
+    commands = set()
+    for number, line in enumerate(lines, start=1):
+        match = _MAGIC_RE.match(line)
+        if match:
+            commands.add((number, match.end() - 1))
+
+    # The command body may contain quotes or other syntax that Python cannot scan.
+    # Remove each command as soon as its leading token is recognized, then rescan.
+    while commands:
+        interpolated_depth = 0
+        try:
+            tokens = tokenize.generate_tokens(StringIO("\n".join(lines)).readline)
+            for token in tokens:
+                kind = tokenize.tok_name[token.type]
+                if kind in {"FSTRING_START", "TSTRING_START"}:
+                    interpolated_depth += 1
+                elif kind in {"FSTRING_END", "TSTRING_END"}:
+                    interpolated_depth -= 1
+                elif (
+                    interpolated_depth == 0
+                    and token.start in commands
+                    and token.string in {"%", "!"}
+                ):
+                    lines[token.start[0] - 1] = ""
+                    commands.remove(token.start)
+                    break
+            else:
+                break
+        except (tokenize.TokenError, IndentationError):
+            break
+
+    return "\n".join(lines)
 
 
 def _script_header(path: Path) -> List[str]:
