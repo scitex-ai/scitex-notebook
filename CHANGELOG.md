@@ -7,6 +7,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.5] - 2027-01-02
+
+- Keep the `%` operator at the start of a continued Python expression when exporting a notebook.
+
 ## [0.3.4] - 2027-01-02
 
 - Keep lines that start with `!` or `%` inside triple-quoted strings when exporting notebooks to Python.
